@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2a45f5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Vá logo Gemini">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Vá logo Gemini bằng ảnh gốc</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eceef2;--ink:#0f1115;--mut:#596070;--card:#fff;--line:#c9cfd9;--acc:#2a45f5;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11131a;--ink:#eceef3;--mut:#9ba3b2;--card:#1a1d27;--line:#333847;--acc:#8396ff;--on:#0d1030}}
+:root[data-theme="dark"]{--bg:#11131a;--ink:#eceef3;--mut:#9ba3b2;--card:#1a1d27;--line:#333847;--acc:#8396ff;--on:#0d1030}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:920px;margin:0 auto;padding:16px 16px 40px}
+.dots{height:56px;margin-bottom:12px;background:radial-gradient(circle,var(--ink) 1.3px,transparent 1.9px) 0 0/9px 9px;-webkit-mask-image:linear-gradient(90deg,#000,transparent 85%);mask-image:linear-gradient(90deg,#000,transparent 85%)}
+h1{font-size:clamp(28px,7vw,44px);line-height:1.08;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.lead{max-width:62ch;color:var(--mut);margin:0 0 18px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;display:flex;gap:12px;align-items:center;padding:12px;background:var(--card);border:2px dashed var(--line);border-radius:10px;cursor:pointer}
+.tile.ok{border-style:solid;border-color:var(--acc)}
+.tile:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.tile input{position:absolute;opacity:0;width:1px;height:1px}
+.tile img{width:56px;height:56px;object-fit:cover;border-radius:6px;background:var(--line);flex:none}
+.tile small{color:var(--mut)}
+.note{color:#d6336c;margin:8px 0 0;min-height:1em}
+#ws{margin-top:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+canvas{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+#zc{max-width:360px;image-rendering:pixelated;margin-bottom:10px}
+.hint{color:var(--mut);font-size:13px;margin:8px 0 0}
+.s{display:grid;grid-template-columns:112px 1fr 38px;align-items:center;gap:8px;margin:4px 0;font-size:13px}
+.s output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.chk{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button,select{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--on);flex:1}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#o2{width:100%;margin-top:12px;border-radius:6px}
+@media (max-width:700px){.g2,.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<div class="dots" aria-hidden="true"></div>
+<h1>Vá logo Gemini bằng ảnh gốc</h1>
+<p class="lead">Cắt vùng góc phải dưới từ ảnh gốc, ghép vào ảnh bị logo, tự căn khớp và làm mịn viền. Ảnh chỉ xử lý ngay trong trình duyệt, không tải lên đâu cả.</p>
+<div class="g2">
+<label class="tile" id="tA"><input type="file" accept="image/*"><img alt=""><span><b>Ảnh gốc</b><br><small>Bản sạch, không có logo</small></span></label>
+<label class="tile" id="tB"><input type="file" accept="image/*"><img alt=""><span><b>Ảnh bị logo</b><br><small>Ảnh cần xoá logo Gemini</small></span></label>
+</div>
+<p id="note" class="note"></p>
+<section id="ws" hidden>
+<div class="grid">
+<div><canvas id="cv"></canvas><p class="hint">Máy tính: kéo chuột trên ảnh để chọn lại vùng vá. Điện thoại: dùng thanh trượt.</p></div>
+<div>
+<canvas id="zc"></canvas>
+<div id="sl"></div>
+<label class="chk"><input type="checkbox" id="cm" checked> Khớp độ sáng theo viền</label>
+<label class="chk"><input type="checkbox" id="fr" checked> Hiện khung vùng vá</label>
+<div class="row"><button id="al">Tự căn khớp</button><button id="bf">Giữ để xem ảnh trước khi vá</button></div>
+<div class="row"><select id="fmt" aria-label="Định dạng"><option value="png">PNG</option><option value="webp">WebP</option><option value="jpg">JPG</option></select><button class="pri" id="sv">Lưu ảnh đã xoá logo</button></div>
+<img id="o2" hidden alt="Ảnh kết quả, nhấn giữ để lưu">
+</div>
+</div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),cl=(n,a,b)=>Math.max(a,Math.min(b,n));
+const cv=$('#cv'),zc=$('#zc'),v={};let A,B,Bc,As,nameB='anh',showB=false,raf,ds=null;
+[['w','Rộng'],['h','Cao'],['r','Cách mép phải'],['b','Cách mép dưới'],['f','Độ mịn viền'],['dx','Lệch ngang'],['dy','Lệch dọc']].forEach(([k,t])=>{
+  const l=document.createElement('label');l.className='s';l.innerHTML='<span>'+t+'</span><input type="range"><output></output>';
+  $('#sl').append(l);const i=l.children[1];v[k]=i;i.oninput=()=>{i.nextElementSibling.textContent=i.value;draw()}});
+const cfg=(k,min,max,val)=>{const i=v[k];i.min=min;i.max=max;i.value=val;i.nextElementSibling.textContent=i.value};
+function P(){const W=B.naturalWidth,H=B.naturalHeight,w=Math.min(+v.w.value,W),h=Math.min(+v.h.value,H),r=Math.min(+v.r.value,W-w),b=Math.min(+v.b.value,H-h);
+  return{W,H,w,h,x:W-r-w,y:H-b-h,f:+v.f.value,dx:+v.dx.value,dy:+v.dy.value}}
+function ring(p){const m=Math.max(6,p.f),ex=Math.max(0,p.x-m),ey=Math.max(0,p.y-m),ew=Math.min(p.W,p.x+p.w+m)-ex,eh=Math.min(p.H,p.y+p.h+m)-ey,
+  a=As.getContext('2d').getImageData(ex,ey,ew,eh).data,b=Bc.getContext('2d').getImageData(ex,ey,ew,eh).data,s=[0,0,0];let n=0;
+  for(let j=0;j<eh;j++)for(let i=0;i<ew;i++){const X=ex+i,Y=ey+j;if(X>=p.x&&X<p.x+p.w&&Y>=p.y&&Y<p.y+p.h)continue;const k=(j*ew+i)*4;for(let t=0;t<3;t++)s[t]+=b[k+t]-a[k+t];n++}
+  return n?s.map(t=>cl(t/n,-25,25)):[0,0,0]}
+function compose(o,raw){const p=P(),{W,H,w,h,x,y,f}=p;o.width=W;o.height=H;const c=o.getContext('2d');c.drawImage(Bc,0,0);if(!As||raw)return p;
+  const sx=cl(x+p.dx,0,W-w),sy=cl(y+p.dy,0,H-h),pd=As.getContext('2d').getImageData(sx,sy,w,h),d=pd.data,off=$('#cm').checked?ring(p):[0,0,0];
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const m=Math.min(x<=0?1e9:i,x+w>=W?1e9:w-1-i,y<=0?1e9:j,y+h>=H?1e9:h-1-j),a=cl((m+.5)/f,0,1),k=(j*w+i)*4;
+    d[k]+=off[0];d[k+1]+=off[1];d[k+2]+=off[2];d[k+3]=255*a*a*(3-2*a)}
+  const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').putImageData(pd,0,0);c.drawImage(t,x,y);return p}
+function zoom(p){const q=24,x=Math.max(0,p.x-q),y=Math.max(0,p.y-q),w=Math.min(p.W,p.x+p.w+q)-x,h=Math.min(p.H,p.y+p.h+q)-y,s=360/Math.max(w,h);
+  zc.width=Math.round(w*s);zc.height=Math.round(h*s);const c=zc.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(cv,x,y,w,h,0,0,zc.width,zc.height)}
+function draw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(!B)return;const p=compose(cv,showB);zoom(p);
+  if($('#fr').checked){const c=cv.getContext('2d');c.strokeStyle='#ff2d55';c.lineWidth=Math.max(1.5,p.W/380);c.setLineDash([6,4]);c.strokeRect(p.x+.5,p.y+.5,p.w-1,p.h-1)}})}
+function align(){if(!As){draw();return}
+  const p=P(),S=16,m=Math.max(8,p.f),ex=Math.max(0,p.x-m),ey=Math.max(0,p.y-m),ex2=Math.min(p.W,p.x+p.w+m),ey2=Math.min(p.H,p.y+p.h+m),ew=ex2-ex,eh=ey2-ey,
+  ax=Math.max(0,ex-S),ay=Math.max(0,ey-S),aw=Math.min(p.W,ex2+S)-ax,ah=Math.min(p.H,ey2+S)-ay,
+  g=(c,x,y,w,h)=>{const d=c.getImageData(x,y,w,h).data,o=new Float32Array(w*h);for(let i=0;i<o.length;i++)o[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;return o},
+  bg=g(Bc.getContext('2d'),ex,ey,ew,eh),ag=g(As.getContext('2d'),ax,ay,aw,ah),st=ew*eh>40000?2:1;let best=1e18,bx=0,by=0;
+  for(let sy=-S;sy<=S;sy++)for(let sx=-S;sx<=S;sx++){let s=0,n=0;
+    for(let j=0;j<eh;j+=st){const Y=ey+j;if(Y+sy<ay||Y+sy>=ay+ah)continue;
+      for(let i=0;i<ew;i+=st){const X=ex+i;if(X+sx<ax||X+sx>=ax+aw||(X>=p.x&&X<p.x+p.w&&Y>=p.y&&Y<p.y+p.h))continue;s+=Math.abs(bg[j*ew+i]-ag[(Y+sy-ay)*aw+X+sx-ax]);n++}}
+    if(n>40){const c=s/n+.02*(Math.abs(sx)+Math.abs(sy));if(c<best){best=c;bx=sx;by=sy}}}
+  cfg('dx',-20,20,bx);cfg('dy',-20,20,by);draw()}
+function load(k,f){if(!f||!f.type.startsWith('image/'))return;const im=new Image();
+  im.onload=()=>{const t=$('#t'+k);t.querySelector('img').src=im.src;t.classList.add('ok');t.querySelector('small').textContent='Đã nạp: '+im.naturalWidth+' × '+im.naturalHeight+' px';
+    if(k==='A')A=im;else{B=im;nameB=f.name;const W=im.naturalWidth,H=im.naturalHeight,s=Math.round(Math.min(W,H)*.15);
+      Bc=document.createElement('canvas');Bc.width=W;Bc.height=H;Bc.getContext('2d').drawImage(im,0,0);
+      cfg('w',8,W,s);cfg('h',8,H,s);cfg('r',0,W-8,0);cfg('b',0,H-8,0);cfg('f',0,Math.round(s/2),Math.round(s*.1));cfg('dx',-20,20,0);cfg('dy',-20,20,0);$('#ws').hidden=false}
+    if(A&&B){As=document.createElement('canvas');As.width=B.naturalWidth;As.height=B.naturalHeight;As.getContext('2d').drawImage(A,0,0,As.width,As.height);
+      $('#note').textContent=Math.abs(A.naturalWidth/A.naturalHeight-B.naturalWidth/B.naturalHeight)>.01?'Tỉ lệ hai ảnh khác nhau, vùng vá có thể bị lệch.':'';align()}else draw()};
+  im.src=URL.createObjectURL(f)}
+['A','B'].forEach(k=>{const t=$('#t'+k);t.querySelector('input').onchange=e=>load(k,e.target.files[0]);t.ondragover=e=>e.preventDefault();t.ondrop=e=>{e.preventDefault();load(k,e.dataTransfer.files[0])}});
+$('#cm').onchange=$('#fr').onchange=draw;$('#al').onclick=align;
+const bf=$('#bf');bf.onpointerdown=()=>{showB=true;draw()};bf.onpointerup=bf.onpointerleave=bf.onpointercancel=()=>{showB=false;draw()};
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+cv.onpointerdown=e=>{if(e.pointerType==='touch'||!B)return;ds=pt(e);cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!ds)return;const[a,b]=pt(e),W=cv.width,H=cv.height,x0=cl(Math.min(ds[0],a),0,W),x1=cl(Math.max(ds[0],a),0,W),y0=cl(Math.min(ds[1],b),0,H),y1=cl(Math.max(ds[1],b),0,H),
+  set=(k,n)=>{v[k].value=Math.round(n);v[k].nextElementSibling.textContent=v[k].value};set('w',x1-x0);set('h',y1-y0);set('r',W-x1);set('b',H-y1);draw()};
+cv.onpointerup=cv.onpointercancel=()=>{ds=null};
+$('#sv').onclick=async()=>{if(!B)return;const t=$('#fmt').value,o=document.createElement('canvas');compose(o);
+  const blob=await new Promise(r=>o.toBlob(r,t==='png'?'image/png':t==='webp'?'image/webp':'image/jpeg',.95)),
+  name=nameB.replace(/\.[^.]+$/,'')+'_sach.'+(blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':'jpg');let dl=null;
+  try{dl=window.claude?await claude.use('downloads'):null}catch(e){}
+  if(dl){try{await dl.save({filename:name,data:blob})}catch(e){}}
+  else{const u=URL.createObjectURL(blob),im=$('#o2');im.src=u;im.hidden=false;const a=document.createElement('a');a.href=u;a.download=name;a.click()}};
+</script>
+
+<script>
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
+</script>
+</body>
+</html>
